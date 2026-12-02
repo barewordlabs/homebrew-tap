@@ -1,15 +1,31 @@
 class Carve < Formula
   desc "Binary search, extraction, diffing, and safe patching across 24 processor families"
   homepage "https://github.com/barewordlabs/carve"
-  url "https://github.com/barewordlabs/carve.git", branch: "main"
   version "1.0.0"
   license "Apache-2.0"
-  head "https://github.com/barewordlabs/carve.git", branch: "main"
 
-  depends_on "rust" => :build
+  on_macos do
+    if Hardware::CPU.arm?
+      url "https://github.com/barewordlabs/carve/releases/download/v1.0.0/carve-1.0.0-aarch64-apple-darwin.tar.gz"
+      sha256 "fedc25eecac666d8f1c537347cf0d825df121063d334f2d8253f60b43626315d"
+    else
+      url "https://github.com/barewordlabs/carve/releases/download/v1.0.0/carve-1.0.0-x86_64-apple-darwin.tar.gz"
+      sha256 "bf155a1daacfc4581f2560dab12e74a1b2bf9cad6466f033ff3f4e624ee72454"
+    end
+  end
+
+  on_linux do
+    if Hardware::CPU.arm?
+      url "https://github.com/barewordlabs/carve/releases/download/v1.0.0/carve-1.0.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "6188ad29c80c5f911ca8364909b07e68113454b1035ec3cde9b35008fc070f33"
+    else
+      url "https://github.com/barewordlabs/carve/releases/download/v1.0.0/carve-1.0.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "81cbd7c6324fe183164e698ea60d9d106877d41627982a9f165ba43e64594e47"
+    end
+  end
 
   def install
-    system "cargo", "install", "--locked", "--path", "crates/carve-cli", *std_cargo_args
+    bin.install "carve"
     generate_completions_from_executable(bin/"carve", "completions")
   end
 
